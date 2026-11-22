@@ -6,7 +6,7 @@ exposures:
   - name: powerbi_dashboard
     label: Dashboard Power BI
     type: dashboard
-    maturity: low            # đang làm ở Seminar 2 – xong thì đổi thành medium / high
+    maturity: high
     description: >
       Semantic model Power BI nạp cả 9 bảng trong schema dds (powerbi/README.md). 3 trang: Tổng quan kinh doanh
       (Q1, Q2), Giao hàng & trải nghiệm khách hàng (Q3, Q4), Người bán & vận chuyển (Q5, Q6) + trang ẩn

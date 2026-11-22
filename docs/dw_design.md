@@ -5,7 +5,7 @@
 
 **Quy ước chung**
 
-- Thiết kế theo trình tự bài giảng (Bài 3): câu hỏi nghiệp vụ → quy trình / sự kiện → **grain** → dimension → measure → khóa → SCD → phân cấp → lược đồ.
+- Thiết kế theo trình tự mô hình hóa chiều: câu hỏi nghiệp vụ → quy trình / sự kiện → **grain** → dimension → measure → khóa → SCD → phân cấp → lược đồ.
 - **Khóa chính của fact = khóa của mọi dimension liên quan** (FK) **+ degenerate dimension** (`order_id`, `review_id`) khi tổ hợp FK chưa đủ duy nhất.
   Không dùng surrogate key riêng cho fact. Vì cột thuộc khóa chính không được NULL, FK thiếu được gán member **`-1` "Không xác định"**.
 - Dimension dùng **surrogate key** `INT` sinh trong dbt, giữ **khóa tự nhiên** (NK) của nguồn. Dimension phi chuẩn hóa (star): phân cấp nằm trong cùng một bảng.
@@ -38,7 +38,7 @@ Mỗi quy trình có câu hỏi nghiệp vụ hỏi tới thì lập **một b�
 - `order_items` ghi mỗi **đơn vị** sản phẩm một dòng (không có cột số lượng). Trong cùng (`order_id`, `product_id`, `seller_id`), giá, phí ship và hạn bàn giao **giống hệt nhau ở 100% nhóm** → gộp thành 1 dòng không mất thông tin, và có được measure `quantity` (7.088 dòng có `quantity` > 1; tổng 112.101 đơn vị).
 - Không gộp lên cấp đơn vì Q2 cần danh mục, Q6 cần doanh thu theo người bán. Một sản phẩm trong một đơn chỉ do đúng 1 người bán bán (0 ngoại lệ).
 - Chỉ chứa **đơn hợp lệ** (trạng thái khác `canceled`, `unavailable`, có sản phẩm) theo định nghĩa K1: loại 472 dòng của 467 đơn.
-- Tổ hợp FK chưa đủ duy nhất: **87** tổ hợp (khách, ngày, sản phẩm, người bán) xuất hiện ở hơn 1 đơn (khách đặt lại cùng món trong ngày) → thêm degenerate dimension `order_id` vào khóa (bài giảng C17, trường hợp 2).
+- Tổ hợp FK chưa đủ duy nhất: **87** tổ hợp (khách, ngày, sản phẩm, người bán) xuất hiện ở hơn 1 đơn (khách đặt lại cùng món trong ngày) → thêm degenerate dimension `order_id` vào khóa.
 
 **`fact_delivery`**
 - Accumulating snapshot: một dòng theo dõi một lượt giao hàng qua các mốc *đặt → duyệt → bàn giao vận chuyển → giao khách*. Theo phương án B (D8), dòng xuất hiện ở batch đầu tiên của đơn và được **cập nhật** khi batch sau mang mốc mới.

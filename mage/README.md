@@ -68,7 +68,7 @@ File `deleted_orders.csv` có bộ kiểm tra riêng (`columns_match`, `not_null
 
 ## Bước dbt (BS-34)
 
-Từ 24/10/2026, ngay sau khi `staging` commit, mỗi pipeline gọi `dbt build` dựng `dds` – giống hệt gõ tay `docker compose exec mage dbt build`, nhưng Mage tự làm trong cùng lần chạy. Chỉ khi dbt xong mới ghi `SUCCESS` (giống mẫu cô demo: nạp stage → dbt → chốt watermark):
+Từ 24/10/2026, ngay sau khi `staging` commit, mỗi pipeline gọi `dbt build` dựng `dds` – giống hệt gõ tay `docker compose exec mage dbt build`, nhưng Mage tự làm trong cùng lần chạy. Chỉ khi dbt xong mới ghi `SUCCESS` (theo trình tự nạp stage → dbt → chốt watermark):
 
 ```
 full_load        : start_full_run → load_full_batch → dbt_build_full → finish_full_run
@@ -127,7 +127,7 @@ Kiểm thử (24/10/2026, máy Hằng, DB tạm `olist_test` đã xóa sau khi t
 
 ## Lập lịch (Seminar 3)
 
-> Làm 05/11/2026 (Hằng). Lý do từng lựa chọn: [docs/schedule_rules.md](../docs/schedule_rules.md). Báo cáo: mục 6.4.
+> Làm 05/11/2026 (Hằng). Lý do từng lựa chọn: [docs/schedule_rules.md](../docs/schedule_rules.md). Báo cáo: mục 6.3.
 
 Chỉ `incremental_load` có lịch; `full_load` **chỉ chạy tay** (lịch lặp lại sẽ TRUNCATE staging và kéo Incremental về `2018-01`). Lịch chỉ quyết định **lúc nào** chạy, batch nào vẫn do LSET trong `etl_log` quyết định. Code pipeline không sửa gì.
 

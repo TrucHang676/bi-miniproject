@@ -44,7 +44,7 @@ Kaggle CSV ─► split_batches.py ─► data/batches ─► Mage.ai ─► sta
                                                      └─► etl_log (nhật ký ETL), dq (dòng dữ liệu lỗi) ─► Dashboard theo dõi ETL
 ```
 
-Hệ thống theo kiến trúc **Single DDS** của bài giảng (Source → Stage ETL → Stage → DDS ETL → DDS → Application). Mỗi lần chạy pipeline Mage gồm hai khâu: nạp batch vào `staging` rồi gọi `dbt build` dựng lại `dds`; chỉ khi cả hai thành công thì mốc nạp (LSET) mới tiến. Chi tiết các tầng và luồng dữ liệu: [docs/architecture.md](docs/architecture.md).
+Hệ thống theo kiến trúc **Single DDS** (Source → Stage ETL → Stage → DDS ETL → DDS → Application). Mỗi lần chạy pipeline Mage gồm hai khâu: nạp batch vào `staging` rồi gọi `dbt build` dựng lại `dds`; chỉ khi cả hai thành công thì mốc nạp (LSET) mới tiến. Chi tiết các tầng và luồng dữ liệu: [docs/architecture.md](docs/architecture.md).
 
 | Schema (database `olist_dw`) | Vai trò | Ghi bởi |
 |---|---|---|

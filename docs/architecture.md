@@ -6,7 +6,7 @@
 
 ## 1. Kiến trúc được chọn: Single DDS
 
-- Theo bài giảng, kiến trúc **Single DDS** (Dimensional Data Store) có 2 vùng lưu trữ:
+- Kiến trúc **Single DDS** (Dimensional Data Store) có 2 vùng lưu trữ:
   - **Stage**: giữ tạm dữ liệu vừa trích xuất, gần như nguyên dạng nguồn;
   - **DDS**: dữ liệu đã làm sạch, tích hợp, tổ chức theo mô hình đa chiều (fact / dimension) để phân tích.
 - **Lý do chọn:** chỉ có 1 nguồn dữ liệu (Olist), quy mô ~100 nghìn đơn, xử lý theo lô; Q1–Q6 trả lời được trực tiếp từ mô hình đa chiều
@@ -96,7 +96,7 @@ Hướng dẫn chạy từng bước: [setup_guide.md](setup_guide.md).
 | Mage kiểm tra chất lượng khác dbt test chỗ nào? | Mage kiểm tra **trước khi nạp** `staging` (đủ file, đúng cột, khóa không rỗng / không trùng, đúng kiểu dữ liệu) và loại dòng hỏng; dbt test kiểm tra **sau khi biến đổi**, chỉ phát hiện chứ không xóa dòng sai |
 | `etl_log` khác `dq` chỗ nào? | `etl_log` ghi **về** lần chạy (con số, trạng thái); `dq` giữ **chính dòng dữ liệu lỗi** |
 | dbt `store_failures` có thay được `rejected_rows` không? | Không – dòng Mage loại không bao giờ vào database nên dbt không thấy; `store_failures` còn ghi đè mỗi lần chạy, không giữ lịch sử |
-| Xóa một đơn ở nguồn rồi chạy Incremental thì sao? | Incremental chỉ thấy dòng **có mặt** trong batch, không thể coi "vắng mặt" là "bị xóa" (mỗi batch chỉ là một phần dữ liệu). Nên nguồn phải **báo xóa** bằng file `deleted_orders.csv`; Mage **xóa mềm** (`_is_deleted = TRUE`, giữ dấu vết, đếm vào `etl_log`); dbt bỏ đơn đó khi dựng `dds` → biến mất khỏi dashboard. Olist thật không xóa đơn – đơn hủy là đổi trạng thái `canceled`, tức nguồn đã dùng soft delete (slide 53) |
+| Xóa một đơn ở nguồn rồi chạy Incremental thì sao? | Incremental chỉ thấy dòng **có mặt** trong batch, không thể coi "vắng mặt" là "bị xóa" (mỗi batch chỉ là một phần dữ liệu). Nên nguồn phải **báo xóa** bằng file `deleted_orders.csv`; Mage **xóa mềm** (`_is_deleted = TRUE`, giữ dấu vết, đếm vào `etl_log`); dbt bỏ đơn đó khi dựng `dds` → biến mất khỏi dashboard. Olist thật không xóa đơn – đơn hủy là đổi trạng thái `canceled`, tức nguồn đã dùng soft delete |
 | Sao chọn Single DDS? | 1 nguồn, dữ liệu nhỏ, xử lý theo lô, câu hỏi chỉ cần mô hình đa chiều → không cần NDS / ODS |
 | Sao không dùng Copilot trong Power BI? | Copilot cần Fabric capacity trả phí; nhóm dùng ứng dụng Streamlit đi kèm Power BI và Gemini gói miễn phí, dữ liệu gửi đi chỉ là số đã tổng hợp từ bộ dữ liệu công khai |
 | Làm sao biết AI không bịa số? | AI chỉ nhận số tính sẵn từ `dds` (khớp dashboard), không tự viết SQL; `ai/kiem_so.py` đối chiếu từng con số trong câu trả lời và tô cam số không tìm thấy; mỗi lần hỏi lưu log trong `ai/outputs/` |

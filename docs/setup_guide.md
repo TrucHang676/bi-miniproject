@@ -49,7 +49,7 @@ Các file cấu hình môi trường:
 | Docker Desktop (WSL2) | Docker 29.8, Compose v5.5 | Bản mới hơn vẫn được. Cần ~10 GB ổ trống cho image |
 | Git | bất kỳ | Để clone repo |
 | DBeaver (tùy chọn) | bất kỳ | Xem dữ liệu trong DB |
-| Power BI Desktop | bản mới | Dùng ở Seminar 2 |
+| Power BI Desktop | Bản Microsoft Store 2.159 trở lên | Mở dashboard |
 | Python + pandas (tùy chọn) | 3.10 trở lên | Chỉ để chạy script phụ trợ trong `scripts/` (profiling, chia batch) |
 
 **Có sẵn trong container – không cài tay:**
@@ -60,7 +60,7 @@ Các file cấu hình môi trường:
 | Mage.ai | 0.9.79 | `olist-mage` |
 | dbt-core / dbt-postgres | 1.8.7 / 1.8.2 | `olist-mage` |
 
-> Vì sao ghim Mage 0.9.79 thay vì `latest`? `latest` trên Docker Hub thay đổi theo thời gian – mỗi máy tải về một lúc sẽ ra bản khác nhau và dễ lỗi khó đoán. 0.9.79 là bản demo của lớp đã chạy được.
+> Vì sao ghim Mage 0.9.79 thay vì `latest`? `latest` trên Docker Hub thay đổi theo thời gian – mỗi máy tải về một lúc sẽ ra bản khác nhau và dễ lỗi khó đoán. 0.9.79 là bản nhóm đã kiểm tra chạy ổn định.
 
 ## 3. Cài đặt lần đầu
 
@@ -99,11 +99,11 @@ POSTGRES_PORT=5432            # giữ nguyên
 ### 3.3. Mở Docker Desktop
 
 1. Mở **Docker Desktop**, đợi góc dưới bên trái hiện **Engine running**.
-2. Đảm bảo không có chương trình nào khác đang chiếm cổng **5432** (PostgreSQL) và **6789** (Mage). Hay gặp nhất là bản **demo Mage của lớp** – tắt nó đi (chỉ tắt, không mất dữ liệu demo):
+2. Đảm bảo không có chương trình nào khác đang chiếm cổng **5432** (PostgreSQL) và **6789** (Mage). Hay gặp nhất là một bản Mage hoặc PostgreSQL khác đang chạy trong Docker – tắt nó đi (chỉ tắt, không mất dữ liệu):
 
    ```powershell
    docker ps                              # xem container nào đang chạy
-   docker stop lab-postgres lab-mage      # nếu thấy container của demo lớp
+   docker stop <tên container>            # container đang chiếm cổng 5432 / 6789
    ```
 
 ### 3.4. Bật hệ thống
@@ -155,7 +155,7 @@ Làm cả 3 mục dưới đây để chắc môi trường đã thông suốt: 
 2. Đăng nhập bằng tài khoản mặc định của Mage:
    - Email: `admin@admin.com`
    - Password: `admin`
-3. Kết quả đúng: góc trên bên trái hiện **`olist_etl`** và phiên bản **v0.9.79**. (Nếu thấy `lab_project` là đang vào nhầm Mage của demo lớp.)
+3. Kết quả đúng: góc trên bên trái hiện **`olist_etl`** và phiên bản **v0.9.79**. (Nếu thấy tên project khác là đang vào nhầm một bản Mage khác cùng cổng 6789.)
 
 ⚠ **Không bấm nút vàng `Update`** ở góc trên – nhóm đã ghim bản 0.9.79.
 
@@ -288,7 +288,7 @@ docker compose exec mage python scripts/split_batches.py
 
 Không mở giao diện cũng chạy được: `docker compose exec mage mage run /home/src/mage/olist_etl full_load` (thay `incremental_load` cho Incremental).
 
-**Nạp 9 batch tự động theo lịch** (Seminar 3 – thay cho bấm Run@once 9 lần): chạy `full_load` tay như bước 2 → `incremental_load` → **Triggers** → bật `incremental_demo` → cứ 5 phút Mage tự nạp 1 batch (~45 phút hết 9 batch; xem tiến độ bằng Q8 trong `01_pipeline_demo.sql`) → nạp hết thì **tắt** trigger. Trong lúc trigger bật **không** bấm Run@once và không gõ `dbt` (sẽ chạy chồng). Sau khi bật / tắt, `git status` thấy `triggers.yaml` đổi thì **không commit** (`git restore` file). Chi tiết: [mage/README.md](../mage/README.md) mục "Lập lịch".
+**Nạp 9 batch tự động theo lịch** (thay cho bấm Run@once 9 lần): chạy `full_load` tay như bước 2 → `incremental_load` → **Triggers** → bật `incremental_demo` → cứ 5 phút Mage tự nạp 1 batch (~45 phút hết 9 batch; xem tiến độ bằng Q8 trong `01_pipeline_demo.sql`) → nạp hết thì **tắt** trigger. Trong lúc trigger bật **không** bấm Run@once và không gõ `dbt` (sẽ chạy chồng). Sau khi bật / tắt, `git status` thấy `triggers.yaml` đổi thì **không commit** (`git restore` file). Chi tiết: [mage/README.md](../mage/README.md) mục "Lập lịch".
 
 ⚠ Chạy lại `full_load` sau khi đã nạp vài batch = làm lại từ đầu: staging chỉ còn batch FULL, Incremental kế tiếp nạp lại từ 2018-01.
 
@@ -320,7 +320,7 @@ docker compose exec mage dbt build      # seed -> model -> test, dbt tự xếp 
 
 ### 6.4. Power BI
 
-1. Mở `powerbi/[tên].pbix`.
+1. Mở `powerbi/Dashboard seminar [Group-3].pbix`.
 2. Kết nối PostgreSQL: Server `localhost`, Database `olist_dw`, user/mật khẩu như `.env` (nếu báo lỗi SSL xem mục 8).
 3. Nhấn **Refresh**.
 
@@ -330,7 +330,7 @@ App Trợ lý AI chạy trên máy (`localhost:8501`), cần Postgres đang ch�
 Từng bước, cách dùng và lỗi thường gặp: [ai/HUONG_DAN_CHAY.md](../ai/HUONG_DAN_CHAY.md).
 
 ```powershell
-python -m pip install -r ai/requirements.txt   # lần đầu
+py -m pip install -r ai/requirements.txt   # lần đầu
 ai\chay_app.bat                                  # mỗi lần dùng (hoặc bấm đúp file này)
 ```
 
@@ -368,14 +368,14 @@ Mở song song với lúc bật lịch `incremental_demo` (mục 6.2) và bật 
 | Lỗi | Nguyên nhân | Cách khắc phục |
 |-----|-------------|----------------|
 | `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` | Docker Desktop chưa mở | Mở Docker Desktop, đợi **Engine running** rồi chạy lại lệnh |
-| `Bind for 0.0.0.0:5432 failed: port is already allocated` hoặc `ports are not available` (cổng `5432` / `6789`) | Cổng đang bị chương trình khác chiếm – thường là demo Mage của lớp, hoặc PostgreSQL cài sẵn trên Windows | `docker ps` xem container nào chiếm cổng → `docker stop <tên>`. Nếu là PostgreSQL cài trên Windows: tắt service `postgresql-x64-…` trong *Services* |
+| `Bind for 0.0.0.0:5432 failed: port is already allocated` hoặc `ports are not available` (cổng `5432` / `6789`) | Cổng đang bị chương trình khác chiếm – thường là một container Mage / PostgreSQL khác, hoặc PostgreSQL cài sẵn trên Windows | `docker ps` xem container nào chiếm cổng → `docker stop <tên>`. Nếu là PostgreSQL cài trên Windows: tắt service `postgresql-x64-…` trong *Services* |
 | `yaml: line …` khi chạy `docker compose` | Thụt lề sai trong `compose.yaml` hoặc `io_config.yaml` | YAML chỉ dùng **dấu cách**, không dùng Tab; so lại thụt lề với bản trên GitHub |
 | Đổi mật khẩu trong `.env` rồi nhưng đăng nhập DB báo `password authentication failed` | Postgres chỉ đọc mật khẩu trong `.env` **lúc tạo DB lần đầu** | Cách 1 (giữ dữ liệu): `docker compose exec postgres psql -U olist_user -d olist_dw -c "ALTER USER olist_user PASSWORD 'mật_khẩu_mới';"`. Cách 2 (mất dữ liệu): `docker compose down -v` rồi `docker compose up -d` |
 | Pipeline Mage báo không tìm thấy `data/batches/...` | Chưa sinh batch (thư mục batch không lên GitHub) | Chạy mục 6.1 |
 | `split_batches.py` kết thúc bằng `CÓ ... KIỂM TRA KHÔNG ĐẠT` | File trong `data/raw/` bị sửa / thiếu, hoặc script bị sửa sai | Xem cột `chi_tiet` của dòng FAIL; khôi phục `data/raw/` bằng `git checkout -- data/raw` rồi chạy lại |
 | Sửa file trong `sql/init/` nhưng DB không đổi | Postgres chỉ tự chạy `sql/init/` khi volume còn trống (lần đầu) | Xem mục 5.2 |
 | `docker compose logs postgres` có `ERROR` ngay sau dòng `running /docker-entrypoint-initdb.d/...` và container dừng | Script khởi tạo bị lỗi → Postgres dừng giữa chừng | Sửa file SQL bị báo lỗi, rồi `docker compose down -v` và `docker compose up -d` để chạy lại từ đầu |
-| Mage hiện project `lab_project` | Đang vào Mage của demo lớp (cùng cổng 6789) | `docker stop lab-mage lab-postgres`, rồi `docker compose up -d` trong repo đồ án |
+| Mage hiện project khác `olist_etl` | Đang vào một bản Mage khác cùng cổng 6789 | `docker stop <tên container>`, rồi `docker compose up -d` trong repo đồ án |
 | Kết quả block Mage hiện `********` | Mage che giá trị trùng biến bí mật trong `.env` | Bình thường, không phải lỗi |
 | Power BI báo lỗi chứng chỉ SSL khi kết nối PostgreSQL | Postgres chạy Docker không có chứng chỉ SSL hợp lệ | *File → Options and settings → Data source settings* → chọn nguồn → *Edit Permissions* → bỏ tick **Encrypt connections** |
 | DBeaver báo `invalid value for parameter "TimeZone": "Asia/Saigon"` | Java gửi tên múi giờ cũ mà Postgres không nhận | Thêm dòng `-Duser.timezone=Asia/Ho_Chi_Minh` vào cuối `%LOCALAPPDATA%\DBeaver\dbeaver.ini`, mở lại DBeaver |
